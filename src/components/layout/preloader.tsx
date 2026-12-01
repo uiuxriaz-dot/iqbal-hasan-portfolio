@@ -7,7 +7,7 @@ import { revealNow } from "@/components/motion/phase";
 import { scroller } from "@/components/motion/smooth-scroll";
 import { Mark } from "./logo";
 
-/** First-visit intro: the riaz. mark draws in, a counter runs, then the curtain lifts. */
+/** First-visit intro: the Riaz mark draws in, a counter runs, then the curtain lifts. */
 export function Preloader() {
   const root = useRef<HTMLDivElement>(null);
   const num = useRef<HTMLSpanElement>(null);
@@ -56,8 +56,9 @@ export function Preloader() {
       </div>
       <div className="flex flex-col items-center gap-6">
         <span data-mark="" className="block size-20 lg:size-24"><Mark className="size-full" /></span>
-        <span className="overflow-hidden text-[clamp(64px,12vw,160px)] font-extrabold leading-none tracking-[-0.05em]">
-          <span data-pl="" className="block">riaz<span className="text-accent">.</span></span>
+        <span className="overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img data-pl="" src="/img/wordmark-dark.svg" alt="Riaz" width={80} height={47} className="block h-[clamp(90px,13vw,190px)] w-auto" />
         </span>
       </div>
       <div className="flex items-end justify-between gap-6">

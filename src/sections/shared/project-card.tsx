@@ -1,33 +1,57 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Globe } from "lucide-react";
 import { TransitionLink } from "@/components/layout/transition-link";
-import type { Project } from "@/data/projects";
+import { liveHost, type Project } from "@/data/projects";
 import { cn } from "@/lib/utils";
 
-/** Figma "Project Card": coloured frame with eyebrow, title and the screenshot rising from the bottom. */
+/** Live link pill: bold and green so it stands out wherever a project has a real site. */
+export function LiveLink({ href, className, dark }: { href: string; className?: string; dark?: boolean }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      data-cursor="Visit"
+      className={cn(
+        "group/live inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-bold transition-colors",
+        dark ? "bg-accent text-ink-950 hover:bg-white" : "bg-accent/15 text-accent-600 hover:bg-accent hover:text-ink-950",
+        className,
+      )}
+    >
+      <span className="relative flex size-2">
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent-500 opacity-75" />
+        <span className="relative inline-flex size-2 rounded-full bg-accent-600" />
+      </span>
+      <Globe className="size-3.5" />
+      {liveHost(href)}
+      <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover/live:rotate-45" />
+    </a>
+  );
+}
+
+/** Project card: the cover image on its own (no text on top), then title, type and summary underneath. */
 export function ProjectCard({ p, className, priority }: { p: Project; className?: string; priority?: boolean }) {
   return (
-    <TransitionLink href={`/work/${p.slug}`} data-cursor="View" className={cn("group block", className)} data-reveal="">
-      <div data-spot="" className="spot relative aspect-[704/448] overflow-hidden rounded-[28px] transition-[border-radius] duration-500 group-hover:rounded-[40px]" style={{ background: p.bg }}>
-        <div className="relative z-[2] flex items-start justify-between p-5 lg:p-8">
-          <div>
-            <p className="t-overline text-[10px]" style={{ color: p.muted }}>{p.eyebrow}</p>
-            <p className="mt-1 text-[clamp(24px,2.4vw,36px)] font-semibold leading-tight tracking-[-0.03em]" style={{ color: p.ink }}>{p.title}</p>
-          </div>
-          <span className="text-xs font-medium" style={{ color: p.muted }}>{p.badge}</span>
-        </div>
-        <div className="absolute inset-x-5 bottom-0 top-[30%] overflow-hidden rounded-t-xl shadow-[0_-10px_40px_-10px_rgba(0,0,0,.25)] transition-transform duration-700 [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-3 lg:inset-x-8">
+    <div className={cn("group", className)} data-reveal="">
+      <TransitionLink href={`/work/${p.slug}`} data-cursor="View" className="block">
+        <div className="relative aspect-[1920/1362] overflow-hidden rounded-[24px] border border-line bg-paper transition-[border-radius] duration-500 group-hover:rounded-[36px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.cover} alt={`${p.title} — ${p.sub}`} loading={priority ? "eager" : "lazy"} className="size-full object-cover object-top transition-transform [transition-duration:1.2s] [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:scale-105" />
+          <img
+            src={p.cover}
+            alt={`${p.title} — ${p.type}`}
+            loading={priority ? "eager" : "lazy"}
+            className="size-full object-cover object-top transition-transform [transition-duration:1.2s] [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"
+          />
+          <span className="absolute bottom-5 right-5 grid size-12 scale-0 place-items-center rounded-full bg-accent text-ink-950 shadow-lg transition-transform duration-500 group-hover:scale-100">
+            <ArrowUpRight className="size-5" />
+          </span>
         </div>
-        <span className="absolute bottom-5 right-5 z-[3] grid size-12 scale-0 place-items-center rounded-full bg-accent text-ink-950 transition-transform duration-500 group-hover:scale-100">
-          <ArrowUpRight className="size-5" />
-        </span>
-      </div>
-      <div className="mt-5 flex items-baseline justify-between gap-4">
-        <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-heading transition-colors group-hover:text-accent-600">{p.title}</h3>
-        <span className="shrink-0 text-xs text-muted">{p.meta}</span>
-      </div>
-      <p className="mt-2 max-w-[560px] text-sm leading-relaxed text-body">{p.summary}</p>
-    </TransitionLink>
+        <div className="mt-5 flex items-baseline justify-between gap-4">
+          <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-heading transition-colors group-hover:text-accent-600">{p.title}</h3>
+          <span className="shrink-0 text-xs text-muted">{p.type}</span>
+        </div>
+        <p className="mt-2 max-w-[560px] text-sm leading-relaxed text-body">{p.summary}</p>
+      </TransitionLink>
+      {p.live && <LiveLink href={p.live} className="mt-3" />}
+    </div>
   );
 }

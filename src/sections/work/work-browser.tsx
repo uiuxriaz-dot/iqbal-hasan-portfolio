@@ -107,8 +107,8 @@ function IndexList({ list }: { list: Project[] }) {
             <TransitionLink href={`/work/${p.slug}`} onPointerEnter={() => setHover(p)} className="group grid grid-cols-[40px_1fr_auto] items-center gap-4 border-b border-line py-6 transition-colors hover:bg-white md:grid-cols-[60px_1.2fr_1fr_140px_48px] lg:px-4">
               <span className="text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
               <span className="text-[clamp(22px,2.6vw,36px)] font-semibold tracking-[-0.03em] text-heading transition-transform duration-500 group-hover:translate-x-3">{p.title}</span>
-              <span className="hidden text-sm text-body md:block">{p.sub}</span>
-              <span className="hidden text-xs text-muted md:block">{p.meta}</span>
+              <span className="hidden text-sm text-body md:block">{p.industry}</span>
+              <span className="hidden text-xs text-muted md:block">{p.type}</span>
               <span className="grid size-11 place-items-center rounded-full border border-line text-heading transition-all duration-500 group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent">
                 <ArrowUpRight className="size-5" />
               </span>
@@ -119,7 +119,7 @@ function IndexList({ list }: { list: Project[] }) {
       <div ref={box} aria-hidden="true" className={cn("pointer-events-none fixed left-0 top-0 z-50 hidden w-[340px] overflow-hidden rounded-2xl shadow-2xl transition-[opacity,transform] duration-300 lg:block", hover ? "scale-100 opacity-100" : "scale-75 opacity-0")}>
         {list.map((p) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={p.slug} src={p.cover} alt="" className={cn("aspect-[16/10] w-full object-cover object-top", hover?.slug === p.slug ? "block" : "hidden")} />
+          <img key={p.slug} src={p.cover} alt="" className={cn("aspect-[1920/1362] w-full object-cover object-top", hover?.slug === p.slug ? "block" : "hidden")} />
         ))}
       </div>
     </div>

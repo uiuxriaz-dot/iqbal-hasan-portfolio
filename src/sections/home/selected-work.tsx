@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ProjectCard } from "@/sections/shared/project-card";
 import { projects } from "@/data/projects";
 
-const picks = ["techreion", "zeetech-studio", "elara", "barton-s-bake-shop", "orbi", "oxton"];
+const picks = ["techreion", "zeetech-studio", "vibora", "duskara", "oxton", "barton-s-bake-shop"];
 
 export function SelectedWork() {
   const list = picks.map((s) => projects.find((p) => p.slug === s)!);

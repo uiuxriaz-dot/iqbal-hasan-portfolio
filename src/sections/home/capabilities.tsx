@@ -12,7 +12,7 @@ export function Capabilities() {
       </div>
       <div className="mt-14 flex flex-col gap-4">
         {capabilities.map((row, r) => (
-          <Marquee key={r} reverse={r === 1} duration={r ? 46 : 38}>
+          <Marquee key={r} reverse={r === 1} duration={r ? 92 : 76} repeat={2}>
             {row.map((c, i) => (
               <span
                 key={c}
