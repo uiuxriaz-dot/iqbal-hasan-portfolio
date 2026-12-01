@@ -11,7 +11,7 @@ import { Faq } from "@/sections/shared/faq";
 import { CtaBanner } from "@/sections/shared/cta-banner";
 import { TransitionLink } from "@/components/layout/transition-link";
 import { services, deliverables, serviceFaqs } from "@/data/content";
-import { getProject } from "@/data/projects";
+import { getProject, small } from "@/data/projects";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = { title: "Services", description: "Product (UI/UX) design, website design, mobile apps, design systems, UX audits and dashboards — fixed-price or monthly, with developer-ready handoff." };
@@ -46,7 +46,7 @@ export default function ServicesPage() {
               <TransitionLink key={p.slug} href={`/work/${p.slug}`} data-cursor="View" className="group" data-reveal="">
                 <div className="overflow-hidden rounded-[20px] border border-white/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.cover} alt="" className="aspect-[1920/1362] w-full object-cover object-top transition-transform [transition-duration:1.2s] group-hover:scale-105" />
+                  <img src={small(p.cover)} loading="lazy" alt="" className="aspect-[1920/1362] w-full object-cover object-top transition-transform [transition-duration:1.2s] group-hover:scale-105" />
                 </div>
                 <p className="mt-3 text-xs text-ondark-muted">{p.type} · {p.title}</p>
               </TransitionLink>

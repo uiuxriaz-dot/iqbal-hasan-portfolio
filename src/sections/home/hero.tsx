@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
-import { HeroScene } from "@/components/three/hero-scene";
+import { HeroScene } from "@/components/three/lazy";
 import { Button } from "@/components/ui/button";
 import { Stars } from "@/components/ui/icons";
 import { TransitionLink } from "@/components/layout/transition-link";

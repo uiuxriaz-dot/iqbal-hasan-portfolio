@@ -1,4 +1,4 @@
-import { Aurora } from "@/components/three/aurora";
+import { Aurora } from "@/components/three/lazy";
 import { Mark } from "@/components/layout/logo";
 
 /** Shared layout for 404 / 500 / offline screens: big code, message and actions over the aurora shader. */
