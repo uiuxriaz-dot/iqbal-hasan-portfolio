@@ -1,32 +1,32 @@
-import type { Metadata } from "next";
-import { Hero } from "@/modules/home/components/hero";
-import { TrustedLogos } from "@/modules/home/components/trusted-logos";
-import { IntroSection } from "@/modules/home/components/intro-section";
-import { ServicesPreview } from "@/modules/home/components/services-preview";
-import { FeaturedWork } from "@/modules/home/components/featured-work";
-import { WhySection } from "@/modules/home/components/why-section";
-import { TestimonialsSection } from "@/modules/testimonials/components/testimonials-section";
-import { ProcessSection } from "@/modules/process/components/process-panel";
-import { FaqSection } from "@/modules/faq/components/faq-section";
-import { ContactExperience } from "@/modules/contact/components/contact-experience";
-import { ReelSection } from "@/modules/home/components/reel-section";
+import { Hero } from "@/sections/home/hero";
+import { Logos } from "@/sections/home/logos";
+import { About } from "@/sections/home/about";
+import { HomeServices } from "@/sections/home/services";
+import { SelectedWork } from "@/sections/home/selected-work";
+import { Capabilities } from "@/sections/home/capabilities";
+import { Process } from "@/sections/shared/process";
+import { Why } from "@/sections/home/why";
+import { Testimonials } from "@/sections/home/testimonials";
+import { Pricing } from "@/sections/shared/pricing";
+import { Faq } from "@/sections/shared/faq";
+import { ContactBlock } from "@/sections/shared/contact-block";
+import { homeFaqs } from "@/data/content";
 
-export const metadata: Metadata = { title: "UI/UX Designer & Developer" };
-
-export default function HomePage() {
+export default function Home() {
   return (
     <>
       <Hero />
-      <TrustedLogos />
-      <IntroSection />
-      <ServicesPreview />
-      <FeaturedWork />
-      <ReelSection />
-      <ProcessSection id="pr" pal="light" />
-      <WhySection />
-      <TestimonialsSection />
-      <FaqSection id="fq" tag="FAQ" lines={["Your questions,", "answered"]} />
-      <ContactExperience />
+      <Logos />
+      <About />
+      <HomeServices />
+      <SelectedWork />
+      <Capabilities />
+      <Process />
+      <Why />
+      <Testimonials />
+      <Pricing />
+      <Faq items={homeFaqs} />
+      <ContactBlock />
     </>
   );
 }

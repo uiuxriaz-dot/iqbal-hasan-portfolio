@@ -1,41 +1,42 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { SceneCanvas } from "@/modules/scene/SceneCanvas";
-import { SmoothScroll } from "@/modules/motion/smooth-scroll";
-import { PageMotion } from "@/modules/motion/page-motion";
-import { Preloader } from "@/modules/shell/preloader";
-import { Cursor } from "@/modules/shell/cursor";
-import { SkipLink } from "@/modules/shell/skip-link";
-import { Header } from "@/modules/shell/header";
-import { Footer } from "@/modules/shell/footer";
-import { PageTransition } from "@/modules/shell/page-transition";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { PageMotion } from "@/components/motion/page-motion";
+import { Preloader } from "@/components/layout/preloader";
+import { Cursor } from "@/components/layout/cursor";
+import { PageTransition } from "@/components/layout/page-transition";
+import { SkipLink } from "@/components/layout/skip-link";
+import { Navbar } from "@/components/layout/navbar";
+import { Footer } from "@/components/layout/footer";
+import { OfflineToast } from "@/components/layout/offline-toast";
+
+const url = "https://iqbal-hasan-portfolio-alpha.vercel.app";
 
 export const metadata: Metadata = {
-  icons: { icon: "/brand/iqbal-mark.svg" },
-  title: { default: "Iqbal Hasan / UI/UX Designer & Developer", template: "%s / Iqbal Hasan" },
-  description: "Iqbal Hasan / UI/UX designer and developer crafting AI-powered products and high-converting websites.",
+  metadataBase: new URL(url),
+  title: { default: "Iqbal Hasan (riaz.) — UI/UX & Product Designer", template: "%s — Iqbal Hasan" },
+  description: "Iqbal Hasan is a UI/UX and product designer in Dhaka designing clear, accessible websites, mobile apps and SaaS products — from the first user flow to developer handoff.",
+  openGraph: { type: "website", url, siteName: "Iqbal Hasan — riaz.", images: ["/img/projects/techreion.webp"] },
+  twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#06180f", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>
-        <noscript>
-          <style>{"#pre{display:none!important}"}</style>
-        </noscript>
+      <body suppressHydrationWarning>
         <SmoothScroll />
-        <SkipLink />
         <Preloader />
+        <SkipLink />
         <Cursor />
         <PageTransition />
-        <SceneCanvas />
-        <Header />
-        <main id="view" tabIndex={-1} className="relative z-[2] outline-none">
+        <Navbar />
+        <main id="view" tabIndex={-1} className="outline-none">
           {children}
-          <Footer />
         </main>
+        <Footer />
+        <OfflineToast />
         <PageMotion />
       </body>
     </html>
