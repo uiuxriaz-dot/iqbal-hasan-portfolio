@@ -47,7 +47,10 @@ export function ProjectCard({ p, className, priority }: { p: Project; className?
         </div>
         <div className="mt-5 flex items-baseline justify-between gap-4">
           <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-heading transition-colors group-hover:text-accent-600">{p.title}</h3>
-          <span className="shrink-0 text-xs text-muted">{p.type}</span>
+          <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
+            {p.caseStudy && <span className="rounded-full bg-heading px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">Case study</span>}
+            {p.type}
+          </span>
         </div>
         <p className="mt-2 max-w-[560px] text-sm leading-relaxed text-body">{p.summary}</p>
       </TransitionLink>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Globe } from "lucide-react";
+import { ArrowUpRight, Check, Globe } from "lucide-react";
 import { projects, getProject, liveHost } from "@/data/projects";
 import { TransitionLink } from "@/components/layout/transition-link";
 import { Button } from "@/components/ui/button";
@@ -45,7 +45,7 @@ function LiveButton({ href, className }: { href: string; className?: string }) {
   );
 }
 
-/** Project details in a Dribbble-shot layout: title and author, then the designs one under another, then the description. */
+/** Project details: title and author, then the cover, then the full description, then the final preview (or the full case study, edge to edge). */
 export default function ProjectPage({ params }: { params: { slug: string } }) {
   const p = getProject(params.slug);
   if (!p) notFound();
@@ -84,28 +84,52 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           </div>
         </header>
 
-        {/* designs, one under another */}
-        <div className="mx-auto mt-10 flex w-full max-w-[1200px] flex-col gap-6 px-4 sm:px-6 lg:mt-12 lg:gap-8">
+        {/* cover */}
+        <div className="mx-auto mt-10 w-full max-w-[1200px] px-4 sm:px-6 lg:mt-12">
           <figure className="overflow-hidden rounded-[20px] bg-paper lg:rounded-[28px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.cover} alt={`${p.title} cover`} className="block h-auto w-full" fetchPriority="high" />
+            <img src={p.hero ?? p.cover} alt={`${p.title} cover`} className="block h-auto w-full" fetchPriority="high" />
           </figure>
-          {p.shots.map((s) => (
-            <figure key={s.src} className="overflow-hidden rounded-[20px] bg-paper lg:rounded-[28px]" data-reveal="">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.src} alt={s.alt} loading="lazy" decoding="async" className="block h-auto w-full" />
-            </figure>
-          ))}
         </div>
 
         {/* description */}
-        <section className="mx-auto mt-16 w-full max-w-[760px] px-4 sm:px-6 lg:mt-24" aria-label="About this project">
-          <div className="flex flex-col gap-5 text-[17px] leading-[1.8] text-body" data-reveal="">
-            {p.about.map((t) => <p key={t}>{t}</p>)}
-          </div>
+        <section className="mx-auto mt-14 w-full max-w-[760px] px-4 sm:px-6 lg:mt-20" aria-label="About this project">
+          {p.story ? (
+            <div className="flex flex-col gap-10 text-[17px] leading-[1.8] text-body">
+              <div className="flex flex-col gap-5" data-reveal="">
+                <h2 className="text-[clamp(22px,2vw,28px)] font-semibold tracking-[-0.02em] text-heading">About the project</h2>
+                {p.story.what.map((t) => <p key={t}>{t}</p>)}
+              </div>
+              <div className="grid gap-8 sm:grid-cols-2" data-reveal="">
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-accent-600">Why it was made</h3>
+                  <p className="mt-3">{p.story.why}</p>
+                </div>
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-accent-600">Who it&apos;s for</h3>
+                  <p className="mt-3">{p.story.who}</p>
+                </div>
+              </div>
+              <div data-reveal="">
+                <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-accent-600">{p.caseStudy ? "What the case study covers" : "What's inside the design"}</h3>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {p.story.inside.map((t) => (
+                    <li key={t} className="flex items-start gap-3 text-[15px] leading-relaxed text-heading">
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent/20 text-accent-600"><Check className="size-3" strokeWidth={3} /></span>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-5 text-[17px] leading-[1.8] text-body" data-reveal="">
+              {p.about.map((t) => <p key={t}>{t}</p>)}
+            </div>
+          )}
 
           {p.live && (
-            <a href={p.live} target="_blank" rel="noreferrer" className="group mt-8 flex items-center justify-between gap-4 rounded-2xl border-2 border-accent bg-accent/10 p-5 transition hover:bg-accent" data-reveal="">
+            <a href={p.live} target="_blank" rel="noreferrer" className="group mt-10 flex items-center justify-between gap-4 rounded-2xl border-2 border-accent bg-accent/10 p-5 transition hover:bg-accent" data-reveal="">
               <span className="flex items-center gap-3">
                 <span className="grid size-11 place-items-center rounded-xl bg-accent text-ink-950 group-hover:bg-ink-950 group-hover:text-accent"><Globe className="size-5" /></span>
                 <span>
@@ -136,6 +160,33 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
             ))}
           </ul>
         </section>
+
+        {/* final preview */}
+        {p.shots.length > 0 && (
+          <section className="mx-auto mt-16 w-full max-w-[1200px] px-4 sm:px-6 lg:mt-24" aria-label={p.caseStudy ? "Full case study" : "Final preview"}>
+            <h2 className="mb-6 flex items-center gap-4 text-xs font-semibold uppercase tracking-[.14em] text-muted lg:mb-8">
+              {p.caseStudy ? "Full case study" : "Final preview"}
+              <span className="h-px flex-1 bg-line" />
+            </h2>
+            {p.caseStudy ? (
+              <div className="overflow-hidden rounded-[20px] bg-paper lg:rounded-[28px]">
+                {p.shots.map((s) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={s.src} src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" className="block h-auto w-full" />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-6 lg:gap-8">
+                {p.shots.map((s) => (
+                  <figure key={s.src} className="overflow-hidden rounded-[20px] bg-paper lg:rounded-[28px]" data-reveal="">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" className="block h-auto w-full" />
+                  </figure>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         {/* author divider, like the end of a Dribbble shot */}
         <div className="mx-auto mt-20 flex w-full max-w-[1200px] items-center gap-6 px-4 sm:px-6" data-reveal="">
