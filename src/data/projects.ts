@@ -1,7 +1,9 @@
 import { legacyProjects } from "./legacy-projects";
+import { caseStudySections } from "./case-study-sections";
+import { stories, type Story } from "./stories";
 
 export type Category = "Web" | "Dashboard" | "Mobile" | "Branding";
-export type Shot = { src: string; alt: string };
+export type Shot = { src: string; alt: string; width?: number; height?: number };
 
 export type Project = {
   slug: string;
@@ -21,6 +23,12 @@ export type Project = {
   cover: string;
   /** Full designs shown one under another on the details page (Dribbble style). */
   shots: Shot[];
+  /** Long description: what it is, why it was made, who it is for, what is inside. */
+  story?: Story;
+  /** True for full case studies: the shots are case-study sections shown edge to edge, Behance style. */
+  caseStudy?: boolean;
+  /** Big image at the top of the details page when it differs from the card cover. */
+  hero?: string;
 };
 
 const dir = (slug: string) => `/img/work/${slug}`;
@@ -583,7 +591,28 @@ const earlier: Project[] = legacyProjects
     shots: p.gallery.map((s) => ({ src: s.src, alt: s.caption })),
   }));
 
-export const projects: Project[] = [...figmaProjects, ...earlier];
+/** Full case studies: the hero section is the cover, the remaining sections follow in order. */
+const withCaseStudy = (p: Project): Project => {
+  const sections = caseStudySections[p.slug];
+  if (!sections) return p;
+  return {
+    ...p,
+    caseStudy: true,
+    cover: `${dir(p.slug)}/cover.webp`,
+    hero: `${dir(p.slug)}/cs-01.webp`,
+    shots: sections.slice(1).map(([width, height], i) => ({
+      src: `${dir(p.slug)}/cs-${String(i + 2).padStart(2, "0")}.webp`,
+      alt: `${p.title} case study, part ${i + 1}`,
+      width,
+      height,
+    })),
+  };
+};
+
+const caseStudies = earlier.filter((p) => caseStudySections[p.slug]).map(withCaseStudy);
+const others = earlier.filter((p) => !caseStudySections[p.slug]);
+
+export const projects: Project[] = [...figmaProjects, ...caseStudies, ...others].map((p) => ({ ...p, story: stories[p.slug] }));
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 export const categories = ["All", "Web", "Dashboard", "Mobile", "Branding"] as const;
