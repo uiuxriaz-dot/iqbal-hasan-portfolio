@@ -1,6 +1,6 @@
 import { ArrowUpRight, Globe } from "lucide-react";
 import { TransitionLink } from "@/components/layout/transition-link";
-import { liveHost, type Project } from "@/data/projects";
+import { liveHost, small, srcSet, type Project } from "@/data/projects";
 import { cn } from "@/lib/utils";
 
 /** Live link pill: bold and green so it stands out wherever a project has a real site. */
@@ -36,7 +36,10 @@ export function ProjectCard({ p, className, priority }: { p: Project; className?
         <div className="relative aspect-[1920/1362] overflow-hidden rounded-[24px] border border-line bg-paper transition-[border-radius] duration-500 group-hover:rounded-[36px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={p.cover}
+            src={small(p.cover)}
+            srcSet={srcSet(p.cover)}
+            sizes="(min-width: 768px) 50vw, 100vw"
+            decoding="async"
             alt={`${p.title} — ${p.type}`}
             loading={priority ? "eager" : "lazy"}
             className="size-full object-cover object-top transition-transform [transition-duration:1.2s] [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"

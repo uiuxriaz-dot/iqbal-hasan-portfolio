@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, Globe } from "lucide-react";
-import { projects, getProject, liveHost } from "@/data/projects";
+import { projects, getProject, liveHost, small, srcSet } from "@/data/projects";
 import { TransitionLink } from "@/components/layout/transition-link";
 import { Button } from "@/components/ui/button";
 import { site } from "@/data/site";
@@ -88,7 +88,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         <div className="mx-auto mt-10 w-full max-w-[1200px] px-4 sm:px-6 lg:mt-12">
           <figure className="overflow-hidden rounded-[20px] bg-paper lg:rounded-[28px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.hero ?? p.cover} alt={`${p.title} cover`} className="block h-auto w-full" fetchPriority="high" />
+            <img src={p.hero ?? p.cover} srcSet={srcSet(p.hero ?? p.cover)} sizes="(min-width: 1200px) 1200px, 100vw" alt={`${p.title} cover`} className="block h-auto w-full" fetchPriority="high" />
           </figure>
         </div>
 
@@ -172,7 +172,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
               <div className="overflow-hidden rounded-[20px] bg-paper lg:rounded-[28px]">
                 {p.shots.map((s) => (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img key={s.src} src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" className="block h-auto w-full" />
+                  <img key={s.src} src={s.src} srcSet={srcSet(s.src)} sizes="(min-width: 1200px) 1200px, 100vw" alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" className="block h-auto w-full" />
                 ))}
               </div>
             ) : (
@@ -180,7 +180,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
                 {p.shots.map((s) => (
                   <figure key={s.src} className="overflow-hidden rounded-[20px] bg-paper lg:rounded-[28px]" data-reveal="">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" className="block h-auto w-full" />
+                    <img src={s.src} srcSet={srcSet(s.src)} sizes="(min-width: 1200px) 1200px, 100vw" alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" className="block h-auto w-full" />
                   </figure>
                 ))}
               </div>
@@ -218,7 +218,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
               <TransitionLink key={m.slug} href={`/work/${m.slug}`} data-cursor="View" className="group block" data-reveal="">
                 <div className="overflow-hidden rounded-2xl border border-line bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.cover} alt="" loading="lazy" className="aspect-[1920/1362] w-full object-cover object-top transition-transform [transition-duration:1.2s] group-hover:scale-105" />
+                  <img src={small(m.cover)} alt="" loading="lazy" className="aspect-[1920/1362] w-full object-cover object-top transition-transform [transition-duration:1.2s] group-hover:scale-105" />
                 </div>
                 <p className="mt-3 flex items-center justify-between gap-3 text-[15px] font-semibold text-heading">
                   {m.title}

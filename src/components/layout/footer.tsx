@@ -2,7 +2,7 @@ import { nav, site } from "@/data/site";
 import { Button } from "@/components/ui/button";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Lines } from "@/components/ui/lines";
-import { Aurora } from "@/components/three/aurora";
+import { Aurora } from "@/components/three/lazy";
 import { Logo } from "./logo";
 import { TransitionLink } from "./transition-link";
 import { WhatsAppIcon } from "@/components/ui/icons";

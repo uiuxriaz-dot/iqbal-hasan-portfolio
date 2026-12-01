@@ -619,3 +619,8 @@ export const categories = ["All", "Web", "Dashboard", "Mobile", "Branding"] as c
 
 /** Hostname shown for a live link, e.g. "techreion.com". */
 export const liveHost = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+/** Every image under /img/work has a 960px "-sm" copy. Use it for cards and small screens. */
+const hasSmall = (src: string) => src.startsWith("/img/work/") && src.endsWith(".webp");
+export const small = (src: string) => (hasSmall(src) ? src.replace(/\.webp$/, "-sm.webp") : src);
+export const srcSet = (src: string) => (hasSmall(src) ? `${small(src)} 960w, ${src} 1920w` : undefined);

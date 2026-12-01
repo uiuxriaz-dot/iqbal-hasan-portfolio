@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { ArrowUpRight, LayoutGrid, List } from "lucide-react";
-import { categories, projects, type Project } from "@/data/projects";
+import { categories, projects, type Project, small } from "@/data/projects";
 import { ProjectCard } from "@/sections/shared/project-card";
 import { TransitionLink } from "@/components/layout/transition-link";
 import { motionPref } from "@/components/motion/motion-preference";
@@ -119,7 +119,7 @@ function IndexList({ list }: { list: Project[] }) {
       <div ref={box} aria-hidden="true" className={cn("pointer-events-none fixed left-0 top-0 z-50 hidden w-[340px] overflow-hidden rounded-2xl shadow-2xl transition-[opacity,transform] duration-300 lg:block", hover ? "scale-100 opacity-100" : "scale-75 opacity-0")}>
         {list.map((p) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={p.slug} src={p.cover} alt="" className={cn("aspect-[1920/1362] w-full object-cover object-top", hover?.slug === p.slug ? "block" : "hidden")} />
+          <img key={p.slug} src={small(p.cover)} loading="lazy" alt="" className={cn("aspect-[1920/1362] w-full object-cover object-top", hover?.slug === p.slug ? "block" : "hidden")} />
         ))}
       </div>
     </div>
