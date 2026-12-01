@@ -17,7 +17,7 @@ import { site } from "@/data/site";
 export const metadata: Metadata = { title: "Services", description: "Product (UI/UX) design, website design, mobile apps, design systems, UX audits and dashboards — fixed-price or monthly, with developer-ready handoff." };
 
 const dIcons = [FileSearch, Workflow, MonitorSmartphone, Component, MousePointerClick, FileCode2];
-const showcase = ["techreion", "tattoo-stencil", "elara"].map((s) => getProject(s)!);
+const showcase = ["techreion", "vibora", "jets-tribeca"].map((s) => getProject(s)!);
 
 export default function ServicesPage() {
   return (
@@ -46,9 +46,9 @@ export default function ServicesPage() {
               <TransitionLink key={p.slug} href={`/work/${p.slug}`} data-cursor="View" className="group" data-reveal="">
                 <div className="overflow-hidden rounded-[20px] border border-white/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.cover} alt="" className="aspect-[16/10] w-full object-cover object-top transition-transform [transition-duration:1.2s] group-hover:scale-105" />
+                  <img src={p.cover} alt="" className="aspect-[1920/1362] w-full object-cover object-top transition-transform [transition-duration:1.2s] group-hover:scale-105" />
                 </div>
-                <p className="mt-3 text-xs text-ondark-muted">{p.eyebrow} · {p.title}</p>
+                <p className="mt-3 text-xs text-ondark-muted">{p.type} · {p.title}</p>
               </TransitionLink>
             ))}
           </div>

@@ -14,9 +14,9 @@ const url = "https://iqbal-hasan-portfolio-alpha.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),
-  title: { default: "Iqbal Hasan (riaz.) — UI/UX & Product Designer", template: "%s — Iqbal Hasan" },
+  title: { default: "Iqbal Hasan (Riaz) — UI/UX & Product Designer", template: "%s — Iqbal Hasan" },
   description: "Iqbal Hasan is a UI/UX and product designer in Dhaka designing clear, accessible websites, mobile apps and SaaS products — from the first user flow to developer handoff.",
-  openGraph: { type: "website", url, siteName: "Iqbal Hasan — riaz.", images: ["/img/projects/techreion.webp"] },
+  openGraph: { type: "website", url, siteName: "Iqbal Hasan — Riaz", images: ["/img/projects/techreion.webp"] },
   twitter: { card: "summary_large_image" },
 };
 

@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
-import { projects, getProject, caseCopy } from "@/data/projects";
+import { ArrowUpRight, Globe } from "lucide-react";
+import { projects, getProject, liveHost } from "@/data/projects";
 import { TransitionLink } from "@/components/layout/transition-link";
-import { SectionLabel } from "@/components/ui/section-label";
-import { Lines } from "@/components/ui/lines";
 import { Button } from "@/components/ui/button";
-import { KeyVisual } from "@/sections/case/key-visual";
+import { site } from "@/data/site";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -16,203 +14,180 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const p = getProject(params.slug);
   if (!p) return {};
-  return { title: `${p.title} — ${p.sub}`, description: p.summary, openGraph: { images: [p.cover] } };
+  return { title: `${p.title} — ${p.type}`, description: p.summary, openGraph: { images: [p.cover] } };
 }
 
-/** "// LABEL" overline used across the Wolf Pixel-style template. */
-function Kicker({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
-  return <SectionLabel dark={dark}>{`// ${children}`}</SectionLabel>;
+function Avatar({ className }: { className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/img/avatar.webp" alt="Iqbal Hasan" className={cn("rounded-full object-cover", className)} />;
 }
 
-export default function CaseStudy({ params }: { params: { slug: string } }) {
+/** Big, bold "Visit live site" button so a live link is the first thing people notice. */
+function LiveButton({ href, className }: { href: string; className?: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      data-cursor="Visit"
+      className={cn("group inline-flex items-center gap-3 rounded-full bg-accent py-2 pl-5 pr-2 text-[15px] font-bold text-ink-950 shadow-[0_10px_30px_-10px_rgba(52,210,123,.8)] transition hover:bg-accent-500", className)}
+    >
+      <span className="relative flex size-2.5">
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-ink-950/50" />
+        <span className="relative inline-flex size-2.5 rounded-full bg-ink-950" />
+      </span>
+      Visit live site
+      <span className="hidden font-semibold opacity-70 sm:inline">{liveHost(href)}</span>
+      <span className="grid size-9 place-items-center rounded-full bg-ink-950 text-accent transition-transform duration-500 group-hover:rotate-45">
+        <ArrowUpRight className="size-4" />
+      </span>
+    </a>
+  );
+}
+
+/** Project details in a Dribbble-shot layout: title and author, then the designs one under another, then the description. */
+export default function ProjectPage({ params }: { params: { slug: string } }) {
   const p = getProject(params.slug);
   if (!p) notFound();
-  const c = caseCopy(p);
   const i = projects.indexOf(p);
-  const lead = p.gallery.length >= 3 ? p.gallery[0] : undefined;
-  const screens = lead ? p.gallery.slice(1) : p.gallery;
-  const more = [1, 2, 3].map((k) => projects[(i + k) % projects.length]);
-  const meta = [
-    ["Client", c.client],
-    ["Sector", c.sector],
-    ["Scope", c.scope],
-  ];
+  const more = [1, 2, 3, 4].map((k) => projects[(i + k) % projects.length]);
+  const next = projects[(i + 1) % projects.length];
 
   return (
-    <article>
-      {/* Hero */}
-      <header data-nav="dark" className="relative overflow-hidden bg-[radial-gradient(90%_60%_at_50%_0%,#0b3420,#06180f_70%)] pb-20 pt-32 text-ondark lg:pb-28 lg:pt-40">
-        <div className="grain pointer-events-none absolute inset-0" />
-        <div className="wrap relative">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] text-ondark-muted" data-reveal="">
-            <TransitionLink href="/work" className="transition-colors hover:text-ondark">Work</TransitionLink>
-            <span>/</span>
-            <span>Case study</span>
-            <span>/</span>
-            <span className="font-medium text-ondark">{p.title}</span>
+    <>
+      <article data-nav="light" className="bg-white pb-24 pt-32 lg:pt-40">
+        {/* header */}
+        <header className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted" data-reveal="">
+            <TransitionLink href="/work" className="hover:text-heading">Work</TransitionLink>
+            <span className="mx-2">/</span>
+            <span className="text-heading">{p.title}</span>
           </nav>
-          <div className="mt-6"><Kicker dark>{c.kicker}</Kicker></div>
-          <h1 className="mt-6 max-w-[1100px] text-[clamp(38px,5.2vw,76px)] font-semibold leading-[1.05] tracking-[-0.04em]">
-            {c.headline.split(/(?<=—)\s/).map((l, k) => (
-              <span key={k} className="line-mask"><span data-line="">{l}</span></span>
-            ))}
+          <h1 className="mt-5 max-w-[900px] text-[clamp(28px,3.4vw,44px)] font-semibold leading-[1.15] tracking-[-0.03em] text-heading" data-reveal="">
+            {p.title} — {p.type}
           </h1>
-          <p className="mt-6 max-w-[620px] text-[17px] leading-relaxed text-ondark-muted" data-reveal="">{p.summary}</p>
-          <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line-dark pt-6 lg:grid-cols-4">
-            {meta.map(([k, v]) => (
-              <div key={k} data-reveal="">
-                <dt className="t-overline text-[11px] text-accent">{`// ${k}`}</dt>
-                <dd className="mt-2 text-sm font-medium text-ondark">{v}</dd>
+          <p className="mt-3 max-w-[720px] text-[17px] leading-relaxed text-body" data-reveal="">{p.summary}</p>
+          <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between" data-reveal="">
+            <div className="flex items-center gap-3">
+              <Avatar className="size-12" />
+              <div>
+                <p className="text-[15px] font-semibold text-heading">Iqbal Hasan</p>
+                <p className="flex items-center gap-1.5 text-xs text-muted">
+                  <span className="size-1.5 rounded-full bg-accent-500" /> Available for work
+                </p>
               </div>
-            ))}
-            <div data-reveal="">
-              <dt className="t-overline text-[11px] text-accent">{`// ${p.live ? "Live" : "Status"}`}</dt>
-              <dd className="mt-2 text-sm font-medium text-ondark">{c.liveLabel}</dd>
-              {p.live && <div className="mt-4"><Button href={p.live}>Visit live site</Button></div>}
             </div>
-          </dl>
-          <div className="mt-14 lg:mt-16">
-            <KeyVisual src={p.cover} alt={`${p.title} — ${p.sub}`} />
+            <div className="flex flex-wrap items-center gap-3">
+              {p.live && <LiveButton href={p.live} />}
+              <Button href="/contact" variant={p.live ? "outline-light" : "accent"}>Get in touch</Button>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Overview */}
-      <section data-nav="light" className="section bg-paper">
-        <div className="wrap">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
-            <div className="flex flex-col gap-6">
-              <Kicker>Project overview</Kicker>
-              <Lines className="t-h3 text-heading" lines={[c.overviewTitle]} />
-            </div>
-            <div className="flex flex-col gap-5 text-[17px] leading-[1.75] text-body" data-reveal="">
-              {c.overviewText.map((t) => <p key={t}>{t}</p>)}
-            </div>
-          </div>
-          {lead && (
-            <figure className="mt-16">
-              <div data-im="" className="overflow-hidden rounded-[28px] bg-ink-900 p-3 lg:p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={lead.src} alt={lead.caption} className="block h-auto w-full rounded-[20px]" loading="lazy" />
-              </div>
+        {/* designs, one under another */}
+        <div className="mx-auto mt-10 flex w-full max-w-[1200px] flex-col gap-6 px-4 sm:px-6 lg:mt-12 lg:gap-8">
+          <figure className="overflow-hidden rounded-[20px] bg-paper lg:rounded-[28px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.cover} alt={`${p.title} cover`} className="block h-auto w-full" fetchPriority="high" />
+          </figure>
+          {p.shots.map((s) => (
+            <figure key={s.src} className="overflow-hidden rounded-[20px] bg-paper lg:rounded-[28px]" data-reveal="">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.src} alt={s.alt} loading="lazy" decoding="async" className="block h-auto w-full" />
             </figure>
+          ))}
+        </div>
+
+        {/* description */}
+        <section className="mx-auto mt-16 w-full max-w-[760px] px-4 sm:px-6 lg:mt-24" aria-label="About this project">
+          <div className="flex flex-col gap-5 text-[17px] leading-[1.8] text-body" data-reveal="">
+            {p.about.map((t) => <p key={t}>{t}</p>)}
+          </div>
+
+          {p.live && (
+            <a href={p.live} target="_blank" rel="noreferrer" className="group mt-8 flex items-center justify-between gap-4 rounded-2xl border-2 border-accent bg-accent/10 p-5 transition hover:bg-accent" data-reveal="">
+              <span className="flex items-center gap-3">
+                <span className="grid size-11 place-items-center rounded-xl bg-accent text-ink-950 group-hover:bg-ink-950 group-hover:text-accent"><Globe className="size-5" /></span>
+                <span>
+                  <span className="block text-xs font-semibold uppercase tracking-[.14em] text-accent-600 group-hover:text-ink-950">Live website</span>
+                  <span className="text-lg font-bold text-heading">{liveHost(p.live)}</span>
+                </span>
+              </span>
+              <ArrowUpRight className="size-6 text-heading transition-transform duration-500 group-hover:rotate-45" />
+            </a>
           )}
 
-          {/* Challenge */}
-          <div className="mt-24 grid gap-10 lg:mt-32 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
-            <div className="flex flex-col gap-6">
-              <Kicker>The challenge</Kicker>
-              <Lines className="t-h3 text-heading" lines={[c.challengeTitle]} />
-            </div>
-            <div className="flex flex-col gap-5 text-[17px] leading-[1.75] text-body" data-reveal="">
-              {c.challengeText.map((t) => <p key={t}>{t}</p>)}
-            </div>
-          </div>
+          <dl className="mt-10 grid gap-6 border-t border-line pt-8 sm:grid-cols-3" data-reveal="">
+            {[
+              ["Project", p.type],
+              ["Industry", p.industry],
+              ["What I did", p.services.join(", ")],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-xs font-semibold uppercase tracking-[.14em] text-muted">{k}</dt>
+                <dd className="mt-2 text-[15px] font-medium text-heading">{v}</dd>
+              </div>
+            ))}
+          </dl>
 
-          {/* Approach */}
-          <div className="mt-24 lg:mt-32">
-            <Kicker>Our approach</Kicker>
-            <Lines className="t-display mt-6 text-heading" lines={["How I solved it"]} />
-            <p className="mt-4 text-[15px] text-body" data-reveal="">{c.steps.length === 4 ? "Four moves" : "The moves"} that shaped the final design.</p>
-            <ol className="mt-12 border-t border-line">
-              {c.steps.map((s, k) => (
-                <li key={s.title} data-reveal="" className="group grid gap-4 border-b border-line py-10 md:grid-cols-[200px_1fr] lg:py-14">
-                  <span className="text-[clamp(48px,5vw,72px)] font-semibold leading-none tracking-[-0.04em] text-accent transition-transform duration-700 group-hover:translate-x-2">{String(k + 1).padStart(2, "0")}</span>
-                  <div className="max-w-[620px]">
-                    <h3 className="t-h4 text-heading">{s.title}</h3>
-                    <p className="mt-3 text-[15px] leading-relaxed text-body">{s.body}</p>
-                    {s.points && (
-                      <ul className="mt-5 flex flex-col gap-2.5">
-                        {s.points.map((pt) => (
-                          <li key={pt} className="flex items-center gap-3 text-sm text-heading"><span className="h-px w-4 bg-accent-600" /> {pt}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ol>
+          <ul className="mt-8 flex flex-wrap gap-2" aria-label="Tags">
+            {p.tags.map((t) => (
+              <li key={t} className="rounded-full bg-paper px-4 py-2 text-[13px] font-medium text-heading">{t}</li>
+            ))}
+          </ul>
+        </section>
+
+        {/* author divider, like the end of a Dribbble shot */}
+        <div className="mx-auto mt-20 flex w-full max-w-[1200px] items-center gap-6 px-4 sm:px-6" data-reveal="">
+          <span className="h-px flex-1 bg-line" />
+          <div className="flex flex-col items-center gap-3 text-center">
+            <Avatar className="size-20 ring-4 ring-white" />
+            <p className="text-xl font-semibold text-heading">Iqbal Hasan</p>
+            <p className="text-sm text-muted">UI/UX & product designer · Dhaka, working worldwide</p>
+            <div className="mt-2 flex flex-wrap justify-center gap-3">
+              <Button href="/contact">Let&apos;s work together</Button>
+              <Button href={site.call} variant="outline-light">Book a call</Button>
+            </div>
           </div>
+          <span className="h-px flex-1 bg-line" />
         </div>
-      </section>
+      </article>
 
-      {/* Selected screens */}
-      <section data-nav="dark" className="section bg-ink-900 text-ondark">
+      {/* more work */}
+      <section data-nav="light" className="border-t border-line bg-paper py-20 lg:py-24">
         <div className="wrap">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex flex-col gap-6">
-              <Kicker dark>Selected screens</Kicker>
-              <Lines className="t-h2 max-w-[640px] text-ondark" lines={[`Inside ${p.title}`]} />
-            </div>
-            <p className="text-sm text-ondark-muted" data-reveal="">{screens.length} boards · {p.platform.toLowerCase()}</p>
+          <div className="flex items-end justify-between gap-6">
+            <h2 className="text-[clamp(24px,2.4vw,32px)] font-semibold tracking-[-0.02em] text-heading">More by Iqbal Hasan</h2>
+            <TransitionLink href="/work" className="inline-flex items-center gap-1.5 text-sm font-semibold text-heading hover:text-accent-600">
+              View all work <ArrowUpRight className="size-4" />
+            </TransitionLink>
           </div>
-          <div className="mt-14 grid gap-x-6 gap-y-10 md:grid-cols-2">
-            {screens.map((g, k, arr) => (
-              <figure key={g.src} className={cn("flex flex-col", (k === 0 || (k === arr.length - 1 && k % 2 === 1)) && "md:col-span-2")}>
-                <div data-im="" data-cursor="Look" className="group flex flex-1 items-center overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.04] p-3 lg:p-4">
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {more.map((m) => (
+              <TransitionLink key={m.slug} href={`/work/${m.slug}`} data-cursor="View" className="group block" data-reveal="">
+                <div className="overflow-hidden rounded-2xl border border-line bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={g.src} alt={g.caption} className="block h-auto w-full rounded-[16px] transition-transform [transition-duration:1.2s] [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.02]" loading="lazy" />
+                  <img src={m.cover} alt="" loading="lazy" className="aspect-[1920/1362] w-full object-cover object-top transition-transform [transition-duration:1.2s] group-hover:scale-105" />
                 </div>
-                <figcaption className="mt-4 text-sm text-ondark-muted" data-reveal="">
-                  <span className="text-accent">{String(k + 1).padStart(2, "0")}</span> — {g.caption}
-                </figcaption>
-              </figure>
+                <p className="mt-3 flex items-center justify-between gap-3 text-[15px] font-semibold text-heading">
+                  {m.title}
+                  {m.live && <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-950">Live</span>}
+                </p>
+                <p className="text-xs text-muted">{m.type}</p>
+              </TransitionLink>
             ))}
           </div>
+          <TransitionLink href={`/work/${next.slug}`} data-cursor="Next" className="group mt-14 flex items-center justify-between gap-6 border-t border-line pt-8">
+            <span>
+              <span className="block text-xs font-semibold uppercase tracking-[.14em] text-muted">Next project</span>
+              <span className="text-[clamp(28px,4vw,56px)] font-semibold tracking-[-0.03em] text-heading transition-colors group-hover:text-accent-600">{next.title}</span>
+            </span>
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-ink-950 text-accent transition-transform duration-500 group-hover:rotate-45">
+              <ArrowUpRight className="size-6" />
+            </span>
+          </TransitionLink>
         </div>
       </section>
-
-      {/* Result */}
-      <section data-nav="light" className="section bg-paper">
-        <div className="wrap">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
-            <div className="flex flex-col gap-6">
-              <Kicker>The result</Kicker>
-              <Lines className="t-h3 text-heading" lines={[c.resultTitle]} />
-            </div>
-            <div className="flex flex-col gap-5 text-[17px] leading-[1.75] text-body" data-reveal="">
-              {c.resultText.map((t) => <p key={t}>{t}</p>)}
-              {p.quote && <blockquote className="border-l-2 border-accent pl-5 text-lg font-medium text-forest-700">“{p.quote.text}”</blockquote>}
-            </div>
-          </div>
-          {p.outcome && (
-            <div className="mt-14 grid gap-4 md:grid-cols-3">
-              {p.outcome.stats.map((s) => (
-                <div key={s.label} data-reveal="" data-spot="" className="spot rounded-[20px] border border-line bg-white p-7">
-                  <p className="text-[clamp(44px,4.4vw,64px)] font-semibold leading-none tracking-[-0.04em] text-heading">
-                    <span data-count={s.value} data-sfx={s.suffix ?? ""}>{s.value}{s.suffix}</span>
-                  </p>
-                  <p className="mt-3 text-sm text-body">{s.label}</p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Next case studies */}
-          <div className="mt-24 lg:mt-32">
-            <Kicker>Next case studies</Kicker>
-            <div className="mt-6 flex items-end justify-between gap-6">
-              <Lines className="t-h2 text-heading" lines={["More work like this"]} />
-              <div data-reveal=""><Button href="/work" variant="outline-light">See all work</Button></div>
-            </div>
-            <div className="mt-10 grid gap-8 md:grid-cols-3">
-              {more.map((m) => (
-                <TransitionLink key={m.slug} href={`/work/${m.slug}`} data-cursor="View" className="group block" data-reveal="">
-                  <div className="overflow-hidden rounded-[20px]" style={{ background: m.bg }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={m.cover} alt="" className="aspect-[16/11] w-full object-cover object-top transition-transform [transition-duration:1.2s] [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:scale-105" loading="lazy" />
-                  </div>
-                  <span className="mt-4 inline-block rounded-full bg-mint-100 px-3 py-1 text-[10px] font-bold uppercase tracking-[.08em] text-forest-700">{m.eyebrow}</span>
-                  <h3 className="mt-3 flex items-center justify-between text-xl font-semibold tracking-[-0.02em] text-heading">
-                    {m.title} <ArrowUpRight className="size-5 opacity-0 transition-all duration-500 group-hover:rotate-45 group-hover:opacity-100" />
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-body">{m.summary}</p>
-                </TransitionLink>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    </article>
+    </>
   );
 }
